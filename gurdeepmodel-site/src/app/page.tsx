@@ -181,11 +181,16 @@ export default function HomePage() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const totalPages = Math.ceil(portfolioProjects.length / CARDS_PER_PAGE);
+  // Close menu on resize to desktop
+  useEffect(() => {
+    const close = () => { if (window.innerWidth > 900) setMenuOpen(false); };
+    window.addEventListener("resize", close);
+    return () => window.removeEventListener("resize", close);
+  }, []);
 
+  const totalPages = Math.ceil(portfolioProjects.length / CARDS_PER_PAGE);
   const goNext = () => { setDirection(1);  setPortfolioIndex((p) => (p + 1) % totalPages); };
   const goPrev = () => { setDirection(-1); setPortfolioIndex((p) => (p - 1 + totalPages) % totalPages); };
-
   const visibleProjects = portfolioProjects.slice(
     portfolioIndex * CARDS_PER_PAGE,
     portfolioIndex * CARDS_PER_PAGE + CARDS_PER_PAGE
@@ -194,55 +199,47 @@ export default function HomePage() {
   const slideVariants = {
     enter: (d: number) => ({ opacity: 0, x: d > 0 ? 60 : -60 }),
     center: { opacity: 1, x: 0, transition: { duration: 0.4, ease: "easeOut" as const } },
-    exit: (d: number) => ({ opacity: 0, x: d > 0 ? -60 : 60, transition: { duration: 0.28 } }),
+    exit:  (d: number) => ({ opacity: 0, x: d > 0 ? -60 : 60, transition: { duration: 0.28 } }),
   };
-
   const fadeInUp = {
-    hidden: { opacity: 0, y: 24 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.55 } },
+    hidden:  { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0,  transition: { duration: 0.55 } },
   };
   const stagger = {
-    hidden: { opacity: 0 },
+    hidden:  { opacity: 0 },
     visible: { opacity: 1, transition: { staggerChildren: 0.15 } },
   };
-
-  // Close menu on resize to desktop
-  useEffect(() => {
-    const close = () => { if (window.innerWidth > 900) setMenuOpen(false); };
-    window.addEventListener("resize", close);
-    return () => window.removeEventListener("resize", close);
-  }, []);
 
   return (
     <main>
 
-      {/* ════════════════ NAVBAR ════════════════ */}
-      <nav className="container">
-        <div className="logo">GURDEEPMODEL</div>
+      {/* ════════════════ NAVBAR — Liquid Glass ════════════════ */}
+      <header className="glass-nav-wrap">
+        <nav className="container glass-nav">
+          <div className="logo">GURDEEPMODEL</div>
 
-        {/* Desktop nav links */}
-        <div className="nav-links">
-          <a href="#">Home</a>
-          <a href="#services">Our Services</a>
-          <a href="#about">About Us</a>
-          <a href="#portfolio">Our Portfolio</a>
-          <a href="#testimonials">Testimonials</a>
-        </div>
+          {/* Desktop nav links */}
+          <div className="nav-links">
+            <a href="#">Home</a>
+            <a href="#services">Our Services</a>
+            <a href="#about">About Us</a>
+            <a href="#portfolio">Our Portfolio</a>
+            <a href="#testimonials">Testimonials</a>
+          </div>
 
-        {/* Desktop contact button */}
-        <button className="btn-primary nav-contact-btn">Contact Us</button>
+          {/* Desktop contact button — glass pill */}
+          <button className="glass-btn nav-contact-btn">Contact Us</button>
 
-        {/* Mobile hamburger — only visible on mobile via CSS */}
-        <button
-          className={`hamburger${menuOpen ? " open" : ""}`}
-          onClick={() => setMenuOpen((o) => !o)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-      </nav>
+          {/* Mobile hamburger */}
+          <button
+            className={`hamburger${menuOpen ? " open" : ""}`}
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+          >
+            <span /><span /><span />
+          </button>
+        </nav>
+      </header>
 
       {/* Mobile full-screen drawer */}
       <AnimatePresence>
@@ -281,26 +278,27 @@ export default function HomePage() {
       </AnimatePresence>
 
       {/* ════════════════ HERO ════════════════ */}
-      <section className="section-dark hero-section">
-        <div className="hero-bg" />
+      <section className="hero-section hero-video-section">
+        {/* ── Background video (loops silently, covers full section) ── */}
+        <video
+          className="hero-video"
+          src="/mp_.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          aria-hidden="true"
+          onCanPlay={(e) => { (e.target as HTMLVideoElement).playbackRate = 0.5; }}
+        />
+        {/* Dark gradient overlay so text stays readable */}
+        <div className="hero-video-overlay" />
 
-        {/* Left image (hidden on mobile via CSS) */}
-        <motion.div
-          className="hero-img-left"
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, delay: 0.3 }}
-        >
-          {/* USER: Replace /hero-1.png with your hero left image */}
-          <Image src="/hero-1.png" alt="Architecture" fill style={{ objectFit: "cover", borderRadius: "8px", filter: "brightness(0.75)" }} />
-        </motion.div>
-
-        {/* Centre text — always visible */}
+        {/* Centre text — sits above video */}
         <motion.div
           className="hero-center"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1 }}
+          transition={{ duration: 0.9, delay: 0.15 }}
         >
           <h1 className="hero-h1">
             Explore Architectural<br />Excellence with Us!
@@ -309,17 +307,6 @@ export default function HomePage() {
             Discover innovative Architectural Solutions Tailored to your unique style and needs.
           </p>
           <button className="btn-primary btn-hero">Get started</button>
-        </motion.div>
-
-        {/* Right image (hidden on mobile via CSS) */}
-        <motion.div
-          className="hero-img-right"
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, delay: 0.5 }}
-        >
-          {/* USER: Replace /hero-2.png with your hero right image */}
-          <Image src="/hero-2.png" alt="Interior" fill style={{ objectFit: "cover", borderRadius: "8px", boxShadow: "0 20px 50px rgba(0,0,0,0.6)" }} />
         </motion.div>
       </section>
 
@@ -396,7 +383,7 @@ export default function HomePage() {
       </section>
 
       {/* ════════════════ PORTFOLIO ════════════════ */}
-      <section id="portfolio" style={{ padding: "6rem 0", background: "#fff" }}>
+      <section id="portfolio" style={{ padding: "6rem 0", background: "#000000ff" }}>
         <div className="container">
           {/* Header */}
           <div className="portfolio-header">
